@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Run AI — Africa's First AI Assistant | Excellence Inc</title>
+  <meta name="description" content="Run AI is Africa's first homegrown AI assistant. Built by Excellence Inc. Speak your language, search the web, analyze images and more."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030610;
+      --card: #080f22;
+      --blue: #0052ff;
+      --cyan: #00c8ff;
+      --green: #00ffaa;
+      --text: #e8f2ff;
+      --muted: rgba(180,210,255,0.5);
+      --border: rgba(0,200,255,0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,200,255,0.2); border-radius: 10px; }
+
+    /* ── Animations ── */
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-18px);} }
+    @keyframes pulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+    @keyframes shimmer { 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
+    @keyframes scanline { 0%{top:-10%;} 100%{top:110%;} }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+    @keyframes gradientFlow {
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(3,6,16,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: 0 0 20px rgba(0,82,255,0.5);
+    }
+    .nav-logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--text); }
+    .nav-logo-sub { font-size: 10px; color: rgba(0,200,255,0.5); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-cta {
+      padding: 9px 22px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; font-size: 14px; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,82,255,0.4);
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,82,255,0.5); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 120px 5% 80px;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(0,82,255,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(0,200,255,0.08) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    /* Scanline effect */
+    .scanline {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,200,255,0.06), transparent);
+      animation: scanline 10s linear infinite;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 800px; text-align: center;
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,200,255,0.08);
+      border: 1px solid rgba(0,200,255,0.2);
+      border-radius: 30px; padding: 6px 16px;
+      font-size: 12px; color: var(--cyan);
+      letter-spacing: 0.05em; margin-bottom: 28px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(42px, 8vw, 82px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title-gradient {
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--blue) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientFlow 4s ease infinite;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 560px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 60px; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 16px 32px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff; font-size: 16px; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 6px 30px rgba(0,82,255,0.45);
+      transition: all 0.25s;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,82,255,0.55); }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 16px 32px; border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font-size: 16px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-secondary:hover { background: rgba(0,200,255,0.08); border-color: rgba(0,200,255,0.3); }
+
+    /* Phone mockup */
+    .hero-phone {
+      position: relative; width: 220px; height: 420px; margin: 0 auto;
+      background: #060c1e;
+      border-radius: 36px;
+      border: 1px solid rgba(0,200,255,0.2);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,200,255,0.05), 0 0 60px rgba(0,82,255,0.15);
+      overflow: hidden;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .phone-screen {
+      position: absolute; inset: 0;
+      background: #030610;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 30px 16px 16px;
+    }
+
+    .phone-notch {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 18px;
+      background: #040810; border-radius: 10px;
+      border: 1px solid rgba(0,200,255,0.1);
+    }
+
+    .phone-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: #fff;
+      margin-bottom: 8px;
+      box-shadow: 0 0 20px rgba(0,82,255,0.5);
+    }
+
+    .phone-greeting { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .phone-sub { font-size: 9px; color: rgba(0,200,255,0.5); letter-spacing: 0.05em; margin-bottom: 16px; }
+
+    .phone-chat { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+    .phone-msg-ai {
+      display: flex; gap: 6px; align-items: flex-end;
+    }
+
+    .phone-avatar {
+      width: 20px; height: 20px; border-radius: 7px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+
+    .phone-bubble-ai {
+      background: rgba(8,15,34,0.9);
+      border: 1px solid rgba(0,200,255,0.1);
+      border-radius: 4px 12px 12px 12px;
+      padding: 7px 10px;
+      font-size: 10px; color: rgba(180,210,255,0.8);
+      line-height: 1.5; max-width: 80%;
+    }
+
+    .phone-bubble-user {
+      background: linear-gradient(135deg, #0040ff, #0099ff);
+      border-radius: 12px 12px 4px 12px;
+      padding: 7px 10px;
+      font-size: 10px; color: #fff;
+      line-height: 1.5; max-width: 75%;
+      align-self: flex-end;
+    }
+
+    .phone-typing {
+      display: flex; gap: 3px; align-items: center; padding: 4px 0;
+    }
+    .phone-typing span {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--cyan); opacity: 0.6;
+      animation: pulse 1.2s infinite;
+    }
+    .phone-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .phone-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* ── Stats ── */
+    .stats {
+      display: flex; gap: 40px; justify-content: center; flex-wrap: wrap;
+      padding: 0 5% 80px;
+      position: relative; z-index: 2;
+    }
+
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); letter-spacing: 0.05em; }
+
+    /* ── Section ── */
+    section { padding: 80px 5%; }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,200,255,0.06);
+      border: 1px solid rgba(0,200,255,0.15);
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 11px; color: var(--cyan);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800; letter-spacing: -0.03em;
+      margin-bottom: 16px; line-height: 1.15;
+    }
+
+    .section-sub {
+      font-size: 17px; color: var(--muted);
+      line-height: 1.7; max-width: 560px; margin-bottom: 48px;
+    }
+
+    /* ── Features ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,200,255,0.3), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(0,200,255,0.25); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0,82,255,0.2), rgba(0,200,255,0.1));
+      border: 1px solid rgba(0,200,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 18px;
+    }
+
+    .feature-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Africa section ── */
+    .africa-section {
+      background: linear-gradient(135deg, rgba(0,82,255,0.06) 0%, rgba(0,200,255,0.03) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .africa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+
+    .africa-visual {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+
+    .africa-svg { animation: float 6s ease-in-out infinite; filter: drop-shadow(0 0 30px rgba(0,82,255,0.4)); }
+
+    .lang-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+    .lang-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0,200,255,0.06);
+      border: 1px solid rgba(0,200,255,0.12);
+      border-radius: 10px; padding: 8px 14px;
+    }
+
+    .lang-pill-flag { font-size: 18px; }
+    .lang-pill-name { font-size: 13px; color: var(--text); font-weight: 500; }
+    .lang-pill-country { font-size: 10px; color: var(--muted); }
+
+    /* ── Pricing ── */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; }
+
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px;
+      position: relative; overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .pricing-card:hover { transform: translateY(-4px); }
+
+    .pricing-card.popular {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, rgba(0,82,255,0.1), rgba(0,200,255,0.05));
+    }
+
+    .popular-badge {
+      position: absolute; top: 16px; right: 16px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      border-radius: 8px; padding: 4px 12px;
+      font-size: 10px; font-weight: 700; color: #fff; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pricing-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .pricing-price { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; margin: 16px 0 4px; }
+    .pricing-period { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+    .pricing-features { list-style: none; margin-bottom: 28px; }
+    .pricing-features li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; font-size: 14px; color: var(--muted);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .pricing-features li:last-child { border-bottom: none; }
+    .pricing-check { color: var(--green); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+    .pricing-btn {
+      width: 100%; padding: 14px; border-radius: 14px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      border: none; transition: all 0.2s; text-align: center;
+      text-decoration: none; display: block;
+    }
+
+    .pricing-btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(0,82,255,0.4);
+    }
+
+    .pricing-btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+
+    /* ── Testimonials ── */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+
+    .testimonial-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
+    }
+
+    .testimonial-stars { color: #ffd700; font-size: 14px; margin-bottom: 12px; }
+    .testimonial-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 10px; }
+    .testimonial-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #fff;
+    }
+    .testimonial-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .testimonial-country { font-size: 11px; color: var(--muted); }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,82,255,0.08), rgba(0,200,255,0.04));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cta-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800; letter-spacing: -0.04em;
+      margin-bottom: 16px; line-height: 1.1;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 48px 5% 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+
+    .footer-brand-desc { font-size: 14px; color: var(--muted); line-height: 1.7; margin-top: 12px; max-width: 280px; }
+
+    .footer-col-title { font-size: 12px; font-weight: 600; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 24px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px;
+    }
+
+    .payment-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .payment-pill {
+      background: rgba(0,200,255,0.06);
+      border: 1px solid rgba(0,200,255,0.12);
+      border-radius: 8px; padding: 4px 10px;
+      font-size: 11px; color: var(--muted);
+    }
+
+    /* ── Mobile responsive ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .africa-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-phone { width: 180px; height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">R</div>
+      <div>
+        <div class="nav-logo-text">Run AI</div>
+        <div class="nav-logo-sub">by Excellence Inc</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#africa">Africa</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#download">Download</a>
+    </div>
+    <a href="#download" class="nav-cta">Get Run AI →</a>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="scanline"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        🌍 Africa's First AI Assistant · Now Available
+      </div>
+
+      <h1 class="hero-title">
+        <span class="hero-title-gradient">Meet Run.</span><br>
+        Africa's Own AI.
+      </h1>
+
+      <p class="hero-sub">
+        Search the web, analyze images, write code, speak your language — all powered by Run AI from Excellence Inc. Built in Africa, for Africa and the world.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#download" class="btn-primary">
+          📱 Download Free
+        </a>
+        <a href="#features" class="btn-secondary">
+          See Features →
+        </a>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="hero-phone">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="phone-logo">R</div>
+          <div class="phone-greeting">Hey there! 👋</div>
+          <div class="phone-sub">RUN AI · EXCELLENCE INC</div>
+          <div class="phone-chat">
+            <div class="phone-msg-ai">
+              <div class="phone-avatar">R</div>
+              <div class="phone-bubble-ai">Habari! Mimi ni Run, msaidizi wako wa AI 🌍</div>
+            </div>
+            <div class="phone-bubble-user">Search latest news in Kenya</div>
+            <div class="phone-msg-ai">
+              <div class="phone-avatar">R</div>
+              <div class="phone-bubble-ai">Searching the web for you... 🔍</div>
+            </div>
+            <div class="phone-msg-ai">
+              <div class="phone-avatar">R</div>
+              <div class="phone-typing">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">1.4B+</div>
+      <div class="stat-label">Africans to serve 🌍</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">African languages</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Always available</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">$0</div>
+      <div class="stat-label">To get started</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="section-tag">✦ Capabilities</div>
+    <h2 class="section-title">Everything you need.<br>Nothing you don't.</h2>
+    <p class="section-sub">Run AI is packed with powerful features designed specifically for African users and the rest of the world.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Web Search</div>
+        <div class="feature-desc">Search the internet in real-time. Get current news, prices, weather and information from across the web instantly.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👁️</div>
+        <div class="feature-title">Image Analysis</div>
+        <div class="feature-desc">Upload any image and Run analyzes it. Identify objects, read text, describe scenes, analyze documents and more.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💻</div>
+        <div class="feature-title">Code Writing</div>
+        <div class="feature-desc">Write, debug and explain code in any programming language. From Python to JavaScript, Run has you covered.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Persistent Memory</div>
+        <div class="feature-desc">Run remembers you. Your preferences, your work, your history — it gets smarter and more personal every conversation.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📵</div>
+        <div class="feature-title">Lite Mode</div>
+        <div class="feature-desc">Designed for African data realities. Lite Mode uses up to 80% less data — perfect for limited or slow connections.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <div class="feature-title">African Payments</div>
+        <div class="feature-desc">Pay with M-Pesa, MTN MoMo, Airtel Money and more. No credit card needed — just your mobile money account.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Africa section -->
+  <section id="africa" class="africa-section">
+    <div class="africa-grid">
+      <div>
+        <div class="section-tag">🌍 Built for Africa</div>
+        <h2 class="section-title">Speak your language.<br>We understand.</h2>
+        <p class="section-sub">Run AI is the first AI assistant that speaks African languages natively — not as an afterthought, but as a core feature.</p>
+
+        <div class="lang-pills">
+          <div class="lang-pill">
+            <div class="lang-pill-flag">🇰🇪</div>
+            <div>
+              <div class="lang-pill-name">Swahili</div>
+              <div class="lang-pill-country">Kenya, Tanzania</div>
+            </div>
+          </div>
+          <div class="lang-pill">
+            <div class="lang-pill-flag">🇳🇬</div>
+            <div>
+              <div class="lang-pill-name">Yorùbá</div>
+              <div class="lang-pill-country">Nigeria</div>
+            </div>
+          </div>
+          <div class="lang-pill">
+            <div class="lang-pill-flag">🇳🇬</div>
+            <div>
+              <div class="lang-pill-name">Hausa</div>
+              <div class="lang-pill-country">Nigeria, Niger</div>
+            </div>
+          </div>
+          <div class="lang-pill">
+            <div class="lang-pill-flag">🇿🇦</div>
+            <div>
+              <div class="lang-pill-name">isiZulu</div>
+              <div class="lang-pill-country">South Africa</div>
+            </div>
+          </div>
+          <div class="lang-pill">
+            <div class="lang-pill-flag">🇬🇧</div>
+            <div>
+              <div class="lang-pill-name">English</div>
+              <div class="lang-pill-country">All Africa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="africa-visual">
+        <svg class="africa-svg" width="260" height="320" viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="africaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0052ff" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#00c8ff" stop-opacity="0.9"/>
+            </linearGradient>
+            <linearGradient id="africaGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00c8ff" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#00ffaa" stop-opacity="0.6"/>
+            </linearGradient>
+            <filter id="africaGlow">
+              <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Glow bg -->
+          <ellipse cx="130" cy="160" rx="100" ry="120" fill="url(#africaGrad)" opacity="0.08"/>
+
+          <!-- Africa continent shape -->
+          <path d="
+            M 100 20
+            C 115 15 135 15 148 22
+            C 162 30 170 45 175 62
+            C 180 78 182 90 185 102
+            C 195 108 200 120 198 134
+            C 196 148 190 158 188 170
+            C 186 182 188 194 184 206
+            C 180 218 172 228 164 238
+            C 156 248 148 256 138 262
+            C 128 268 118 268 110 262
+            C 102 256 98 246 94 234
+            C 90 222 88 210 84 198
+            C 80 186 74 176 72 164
+            C 70 152 72 140 68 128
+            C 64 116 62 104 66 92
+            C 70 80 76 70 80 58
+            C 84 46 90 28 100 20
+            Z
+          " fill="url(#africaGrad)" filter="url(#africaGlow)" opacity="0.9"/>
+
+          <!-- Madagascar -->
+          <ellipse cx="205" cy="168" rx="12" ry="22" fill="url(#africaGrad2)" transform="rotate(-12, 205, 168)" opacity="0.8"/>
+
+          <!-- R letter -->
+          <text x="130" y="168" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="56" fill="white" filter="url(#africaGlow)">R</text>
+
+          <!-- Orbital dots -->
+          <circle cx="130" cy="8" r="5" fill="#00c8ff" opacity="0.8"/>
+          <circle cx="220" cy="60" r="4" fill="#0052ff" opacity="0.6"/>
+          <circle cx="245" cy="160" r="5" fill="#00c8ff" opacity="0.8"/>
+          <circle cx="220" cy="260" r="4" fill="#0052ff" opacity="0.6"/>
+          <circle cx="130" cy="300" r="5" fill="#00ffaa" opacity="0.8"/>
+          <circle cx="40" cy="260" r="4" fill="#00c8ff" opacity="0.6"/>
+          <circle cx="15" cy="160" r="5" fill="#0052ff" opacity="0.8"/>
+          <circle cx="40" cy="60" r="4" fill="#00c8ff" opacity="0.6"/>
+
+          <!-- Connection lines -->
+          <circle cx="130" cy="160" r="90" fill="none" stroke="url(#africaGrad)" stroke-width="1" stroke-dasharray="6 4" opacity="0.2"/>
+          <circle cx="130" cy="160" r="115" fill="none" stroke="url(#africaGrad2)" stroke-width="1" stroke-dasharray="4 6" opacity="0.15"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div style="text-align:center; margin-bottom: 48px;">
+      <div class="section-tag" style="display:inline-flex;">💰 Pricing</div>
+      <h2 class="section-title">Simple African pricing.<br>Pay with mobile money.</h2>
+      <p class="section-sub" style="margin: 0 auto;">No credit card needed. Pay with M-Pesa, MTN MoMo, Airtel Money and more.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">$0</div>
+        <div class="pricing-period">Forever free</div>
+        <ul class="pricing-features">
+          <li><span class="pricing-check">✓</span> 20 messages per day</li>
+          <li><span class="pricing-check">✓</span> Basic AI responses</li>
+          <li><span class="pricing-check">✓</span> English language</li>
+          <li><span class="pricing-check">✓</span> 1 chat saved</li>
+        </ul>
+        <a href="#download" class="pricing-btn pricing-btn-secondary">Get Started Free</a>
+      </div>
+
+      <div class="pricing-card popular">
+        <div class="popular-badge">MOST POPULAR</div>
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">KES 500</div>
+        <div class="pricing-period">per month · ~$4</div>
+        <ul class="pricing-features">
+          <li><span class="pricing-check">✓</span> Unlimited messages</li>
+          <li><span class="pricing-check">✓</span> Web search</li>
+          <li><span class="pricing-check">✓</span> Image analysis</li>
+          <li><span class="pricing-check">✓</span> All 5 African languages</li>
+          <li><span class="pricing-check">✓</span> Persistent memory 🧠</li>
+          <li><span class="pricing-check">✓</span> Unlimited chat history</li>
+          <li><span class="pricing-check">✓</span> Priority responses</li>
+        </ul>
+        <a href="#download" class="pricing-btn pricing-btn-primary">Get Pro →</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-name">Student</div>
+        <div class="pricing-price">KES 250</div>
+        <div class="pricing-period">per month · ~$2</div>
+        <ul class="pricing-features">
+          <li><span class="pricing-check">✓</span> Unlimited messages</li>
+          <li><span class="pricing-check">✓</span> Web search</li>
+          <li><span class="pricing-check">✓</span> All African languages</li>
+          <li><span class="pricing-check">✓</span> 🎓 Student badge</li>
+          <li><span class="pricing-check">✓</span> Study helper mode</li>
+          <li><span class="pricing-check">✓</span> Unlimited history</li>
+        </ul>
+        <a href="#download" class="pricing-btn pricing-btn-secondary">Get Student →</a>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 28px;">
+      <div class="payment-pills" style="justify-content:center;">
+        <div class="payment-pill">🇰🇪 M-Pesa</div>
+        <div class="payment-pill">🌍 MTN MoMo</div>
+        <div class="payment-pill">🌍 Airtel Money</div>
+        <div class="payment-pill">💳 Card</div>
+        <div class="payment-pill">🏦 Bank Transfer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section style="background: rgba(0,200,255,0.02); border-top: 1px solid var(--border);">
+    <div style="text-align:center; margin-bottom: 48px;">
+      <div class="section-tag" style="display:inline-flex;">💬 Reviews</div>
+      <h2 class="section-title">Loved across Africa.</h2>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"Finally an AI that understands Swahili properly! Run AI has changed how I work and study every single day."</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AM</div>
+          <div>
+            <div class="testimonial-name">Amina M.</div>
+            <div class="testimonial-country">🇹🇿 Tanzania</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"I use Run AI for coding help every day. It's like having a senior developer in my pocket. Worth every kobo!"</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">KO</div>
+          <div>
+            <div class="testimonial-name">Kola O.</div>
+            <div class="testimonial-country">🇳🇬 Nigeria</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">"The lite mode is perfect for my area where data is expensive. Run AI still works great even on slow connections!"</div>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">TS</div>
+          <div>
+            <div class="testimonial-name">Thabo S.</div>
+            <div class="testimonial-country">🇿🇦 South Africa</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download CTA -->
+  <section id="download" class="cta-section">
+    <div class="section-tag" style="display:inline-flex; margin-bottom: 20px;">📱 Download</div>
+    <h2 class="cta-title">Africa's AI is here.<br>Are you ready?</h2>
+    <p class="section-sub" style="margin: 0 auto 40px; text-align:center;">Join the movement. Download Run AI free today and be part of Africa's AI revolution.</p>
+
+    <div class="hero-btns" style="margin-bottom: 24px;">
+      <a href="#" class="btn-primary">📱 Download for Android</a>
+      <a href="#" class="btn-secondary">🍎 iOS Coming Soon</a>
+    </div>
+
+    <p style="font-size: 13px; color: var(--muted);">Free to download · No credit card required · M-Pesa accepted</p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="nav-logo" style="display:inline-flex;">
+          <div class="nav-logo-icon">R</div>
+          <div>
+            <div class="nav-logo-text">Run AI</div>
+            <div class="nav-logo-sub">by Excellence Inc</div>
+          </div>
+        </a>
+        <p class="footer-brand-desc">Africa's first homegrown AI assistant. Built with ❤️ by Excellence Inc for 1.4 billion Africans and the world.</p>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#download">Download</a></li>
+          <li><a href="#">Web App</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About Excellence Inc</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 Excellence Inc. All rights reserved. 🌍 Made in Africa.</div>
+      <div class="payment-pills">
+        <div class="payment-pill">🇰🇪 M-Pesa</div>
+        <div class="payment-pill">MTN MoMo</div>
+        <div class="payment-pill">Airtel Money</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
